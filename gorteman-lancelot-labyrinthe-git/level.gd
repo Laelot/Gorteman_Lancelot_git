@@ -2,8 +2,10 @@ class_name Level
 extends RefCounted
 
 var rows: Array[String] = []
-var start: Vector2 = Vector2(0, 0)
-var exit: Vector2 = Vector2(0, 0)
+var start_x: int = 0
+var start_y: int = 0
+var exit_x: int = 0
+var exit_y: int = 0
 
 
 static func from_text(text: String) -> Level:
@@ -14,9 +16,11 @@ static func from_text(text: String) -> Level:
 		for x in range(level.rows[y].length()):
 			match level.rows[y][x]:
 				"S":
-					level.start = Vector2(x, y)
+					level.start_x = x
+					level.start_y = y
 				"E":
-					level.exit = Vector2(x, y)
+					level.exit_x = x
+					level.exit_y = y
 	return level
 
 

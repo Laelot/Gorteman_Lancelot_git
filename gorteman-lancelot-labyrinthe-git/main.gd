@@ -9,7 +9,7 @@ var level: Level
 func _ready() -> void:
 	level = Level.from_text(LEVEL_1)
 	draw_level()
-	print("Départ : ", level.start, " | Sortie : ", level.exit)
+	print("Départ : ", level.start_x, ",", level.start_y)
 
 
 func draw_level() -> void:
