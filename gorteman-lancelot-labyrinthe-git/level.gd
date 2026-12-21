@@ -4,9 +4,8 @@ extends RefCounted
 var rows: Array[String] = []
 var start_x: int = 0
 var start_y: int = 0
-var exit_x: int = 0
-var exit_y: int = 0
-
+var door_x: int = 0
+var door_y: int = 0
 
 static func from_text(text: String) -> Level:
 	var level := Level.new()
@@ -18,11 +17,10 @@ static func from_text(text: String) -> Level:
 				"S":
 					level.start_x = x
 					level.start_y = y
-				"E":
-					level.exit_x = x
-					level.exit_y = y
+				"D":
+					level.door_x = x
+					level.door_y = y
 	return level
-
 
 func get_tile(x: int, y: int) -> String:
 	if y < 0 or y >= rows.size():
