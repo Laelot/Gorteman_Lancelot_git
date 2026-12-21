@@ -1,16 +1,13 @@
 extends Node2D
 
 const TILE_SIZE: int = 18
+const HALF_TILE: float = 9.0
+const LEVEL_WIDTH: int = 40
+const LEVEL_HEIGHT: int = 12
 const STEP_TIME: float = 0.12
 const JUMP_HEIGHT: int = 3
-const LEVEL_1: String = "....................;....................;..........k.........;........#####.......;...k...........k....;..####......#####...;S.............^^...D;####################"
 
-@export var ground_texture: Texture2D
-@export var key_texture: Texture2D
-@export var spikes_texture: Texture2D
-@export var door_texture: Texture2D
-
-@onready var tiles: Node2D = $Tiles
+@onready var ground: TileMapLayer = $Ground
 @onready var player: Sprite2D = $Player
 
 var level: Level
@@ -20,11 +17,31 @@ var jump_left: int = 0
 var step_timer: float = 0.0
 
 func _ready() -> void:
-	level = Level.from_text(LEVEL_1)
-	draw_level()
-	player_x = level.start_x
-	player_y = level.start_y
+	level = Level.from_text(read_tilemap())
+	for row in level.rows:
+		print(row)
+	var start: Vector2i = ground.local_to_map(player.position)
+	player_x = start.x
+	player_y = start.y
 	player.position = cell_to_position(player_x, player_y)
+
+func read_tilemap() -> String:
+	var text: String = ""
+	for y in range(LEVEL_HEIGHT):
+		if y > 0:
+			text += ";"
+		for x in range(LEVEL_WIDTH):
+			text += tile_char(x, y)
+	return text
+
+func tile_char(x: int, y: int) -> String:
+	var data: TileData = ground.get_cell_tile_data(Vector2i(x, y))
+	if data == null:
+		return "."
+	var kind: String = data.get_custom_data("kind")
+	if kind == "":
+		return "."
+	return kind
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_accept") and is_on_ground():
@@ -57,23 +74,4 @@ func can_walk(x: int, y: int) -> bool:
 	return level.get_tile(x, y) != "#"
 
 func cell_to_position(x: int, y: int) -> Vector2:
-	return Vector2(x, y) * TILE_SIZE
-
-func draw_level() -> void:
-	for y in range(level.rows.size()):
-		for x in range(level.rows[y].length()):
-			var tile := level.get_tile(x, y)
-			if tile == "." or tile == "S":
-				continue
-			var sprite := Sprite2D.new()
-			match tile:
-				"#":
-					sprite.texture = ground_texture
-				"k":
-					sprite.texture = key_texture
-				"^":
-					sprite.texture = spikes_texture
-				"D":
-					sprite.texture = door_texture
-			sprite.position = cell_to_position(x, y)
-			tiles.add_child(sprite)
+	return Vector2(x, y) * TILE_SIZE + Vector2(HALF_TILE, HALF_TILE)
