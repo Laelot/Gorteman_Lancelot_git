@@ -2,23 +2,36 @@ extends Node2D
 
 const LEVEL_WIDTH: int = 40
 const LEVEL_HEIGHT: int = 12
+const KEYS_NEEDED: int = 5
+
+@onready var keys: Array[Node2D] = [$Keys/Key1, $Keys/Key2, $Keys/Key3, $Keys/Key4, $Keys/Key5]
 
 @onready var ground: TileMapLayer = $Ground
 @onready var player: Player = $Player
 
 var level: Level
+var collected: int = 0
 
 func _ready() -> void:
 	level = Level.from_text(read_tilemap())
-	for row in level.rows:
-		print(row)
+	print("Clés dans le tableau : ", keys.size())
+	$HUD.update_keys(collected, KEYS_NEEDED)
 	var start: Vector2i = ground.local_to_map(player.position)
-	print("Case du joueur : ", start.x, ",", start.y)
 	player.setup(level, start.x, start.y)
 	player.died.connect(_on_player_died)
+	player.moved.connect(_on_player_moved)
+
+func _on_player_moved() -> void:
+	for key in keys:
+		var cell: Vector2i = ground.local_to_map(key.position)
+		if cell.x == player.x and cell.y == player.y:
+			keys.erase(key)
+			key.queue_free()
+			collected += 1
+			$HUD.update_keys(collected, KEYS_NEEDED)
+			break
 
 func _on_player_died() -> void:
-	print("Mort !")
 	get_tree().reload_current_scene()
 
 func read_tilemap() -> String:
