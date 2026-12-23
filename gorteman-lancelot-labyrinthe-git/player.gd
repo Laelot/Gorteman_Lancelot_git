@@ -1,6 +1,8 @@
 class_name Player
 extends Sprite2D
 
+signal died
+
 const TILE: int = 18
 const STEP: float = 0.12
 
@@ -37,6 +39,9 @@ func move() -> void:
 		jump = 0
 		if not wall(0, 1):
 			y += 1
+	# tombe dans un trou = meurt
+	if y >= level.rows.size() - 1:
+		died.emit()
 
 func wall(dx: int, dy: int) -> bool:
 	return level.get_tile(x + dx, y + dy) == "#"

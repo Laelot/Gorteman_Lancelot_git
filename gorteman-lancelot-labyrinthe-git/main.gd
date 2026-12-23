@@ -15,6 +15,11 @@ func _ready() -> void:
 	var start: Vector2i = ground.local_to_map(player.position)
 	print("Case du joueur : ", start.x, ",", start.y)
 	player.setup(level, start.x, start.y)
+	player.died.connect(_on_player_died)
+
+func _on_player_died() -> void:
+	print("Mort !")
+	get_tree().reload_current_scene()
 
 func read_tilemap() -> String:
 	var text: String = ""
