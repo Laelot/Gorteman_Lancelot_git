@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dy5liof557hl7" path="res://assets/kenney_pixel-platformer/Tilemap/tilemap-backgrounds_packed.png" id="2_lquwl"]
 [ext_resource type="Texture2D" uid="uid://cm7teefx4n6lo" path="res://assets/kenney_pixel-platformer/Tilemap/tilemap_packed.png" id="3_7mycd"]
 [ext_resource type="Texture2D" uid="uid://cma18b5p34ytg" path="res://assets/kenney_pixel-platformer/Tiles/Characters/tile_0002.png" id="4_272bh"]
+[ext_resource type="Script" uid="uid://gcg03x5a7b1f" path="res://player.gd" id="4_lquwl"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7mycd"]
 texture = ExtResource("2_lquwl")
@@ -252,6 +253,7 @@ tile_set = SubResource("TileSet_7dm0k")
 [node name="Player" type="Sprite2D" parent="." unique_id=1492301856]
 position = Vector2(15.3333435, 114)
 texture = ExtResource("4_272bh")
+script = ExtResource("4_lquwl")
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1397803412]
 limit_left = -1
