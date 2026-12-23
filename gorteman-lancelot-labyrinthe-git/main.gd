@@ -44,7 +44,8 @@ func tile_char(x: int, y: int) -> String:
 	return kind
 
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("ui_accept") and is_on_ground():
+	# Espace : sauter
+	if Input.is_action_just_pressed("jump") and is_on_ground():
 		jump_left = JUMP_HEIGHT
 	step_timer += delta
 	if step_timer >= STEP_TIME:
@@ -54,9 +55,10 @@ func _process(delta: float) -> void:
 	player.position = player.position.move_toward(cell_to_position(player_x, player_y), speed * delta)
 
 func do_step() -> void:
-	if Input.is_action_pressed("ui_left") and can_walk(player_x - 1, player_y):
+	# Q : gauche, D : droite
+	if Input.is_action_pressed("move_left") and can_walk(player_x - 1, player_y):
 		player_x -= 1
-	elif Input.is_action_pressed("ui_right") and can_walk(player_x + 1, player_y):
+	elif Input.is_action_pressed("move_right") and can_walk(player_x + 1, player_y):
 		player_x += 1
 	if jump_left > 0:
 		if can_walk(player_x, player_y - 1):
