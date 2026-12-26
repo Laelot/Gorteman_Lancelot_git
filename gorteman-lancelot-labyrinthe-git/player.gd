@@ -1,7 +1,8 @@
 class_name Player
 extends Sprite2D
 
-signal died
+signal life_changed(new_life: int)
+signal has_died
 signal moved
 
 const TILE: int = 18
@@ -16,6 +17,8 @@ const IDLE_TIME: float = 0.4
 @export var images: Array[Texture2D] = []
 
 var level: Level
+var life: int = 3
+var start: Vector2
 var x: int = 0
 var y: int = 0
 var speed_y: float = 0.0
@@ -25,22 +28,39 @@ var time: float = 0.0
 
 func setup(new_level: Level, start_x: int, start_y: int) -> void:
 	level = new_level
-	x = start_x
-	y = start_y
-	position = Vector2(x, y) * TILE + Vector2(9, 9)
+	start = Vector2(start_x, start_y) * TILE + Vector2(9, 9)
+	respawn()
+
+func respawn() -> void:
+	position = start
+	speed_y = 0.0
+	update_cell()
+
+func take_damage(amount: int) -> void:
+	life -= amount
+	print("Vies : ", life)
+	life_changed.emit(life)
+	if life <= 0:
+		has_died.emit()
+	else:
+		respawn()
 
 func _process(delta: float) -> void:
-	if is_dead():
-		died.emit()
-	else:
-		walk(delta)
-		jump(delta)
-		fall(delta)
-		x = int(position.x / TILE)
-		y = int(position.y / TILE)
-		moved.emit()
-	if images.size() > 1:
-		animate(delta)
+	if life > 0:
+		if is_dead():
+			take_damage(1)
+		else:
+			walk(delta)
+			jump(delta)
+			fall(delta)
+			update_cell()
+			moved.emit()
+		if images.size() > 1:
+			animate(delta)
+
+func update_cell() -> void:
+	x = int(position.x / TILE)
+	y = int(position.y / TILE)
 
 func walk(delta: float) -> void:
 	var step: float = 0.0
