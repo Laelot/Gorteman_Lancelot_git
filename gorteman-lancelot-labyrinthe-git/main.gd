@@ -1,8 +1,13 @@
 extends Node2D
 
+const TILE: int = 18
 const LEVEL_WIDTH: int = 60
 const LEVEL_HEIGHT: int = 12
 const KEYS_NEEDED: int = 5
+const FIRST_LEVEL: String = "res://main.tscn"
+
+@export var next_level: String = ""
+@export var first_column: int = 0
 
 @onready var ground: TileMapLayer = $Ground
 @onready var player: Player = $Player
@@ -11,19 +16,33 @@ const KEYS_NEEDED: int = 5
 
 var level: Level
 var collected: int = 0
+var has_won: bool = false
 
 func _ready() -> void:
 	level = Level.from_text(read_tilemap())
+	shift_level()
 	$HUD.update_keys(collected, KEYS_NEEDED)
 	var start: Vector2i = ground.local_to_map(player.position)
+	print("Colonne : ", first_column, " / Joueur : ", start, " / Case : ", level.get_tile(start.x, start.y))
 	player.setup(level, start.x, start.y)
 	player.life_changed.connect($HUD.update_life)
 	player.has_died.connect(_on_player_died)
 	player.moved.connect(_on_player_moved)
 	$HUD/GameOver/Replay.pressed.connect(_on_replay_pressed)
 
+func shift_level() -> void:
+	var offset: int = -first_column * TILE
+	$Background.position.x += offset
+	$Door.position.x += offset
+	ground.position.x += offset
+	player.position.x += offset
+	for key in keys:
+		key.position.x += offset
+	for enemy in enemies:
+		enemy.position.x += offset
+
 func _process(_delta: float) -> void:
-	if player.life > 0:
+	if player.life > 0 and not has_won:
 		check_enemies()
 
 func check_enemies() -> void:
@@ -36,7 +55,10 @@ func _on_player_died() -> void:
 	$HUD.show_game_over()
 
 func _on_replay_pressed() -> void:
-	get_tree().reload_current_scene()
+	if has_won:
+		get_tree().change_scene_to_file(FIRST_LEVEL)
+	else:
+		get_tree().reload_current_scene()
 
 func _on_player_moved() -> void:
 	check_keys()
@@ -56,7 +78,15 @@ func check_keys() -> void:
 
 func check_door() -> void:
 	if collected == KEYS_NEEDED and is_player_on($Door):
-		$HUD.show_message("Niveau terminé !")
+		if next_level == "":
+			win()
+		else:
+			get_tree().change_scene_to_file(next_level)
+
+func win() -> void:
+	has_won = true
+	player.can_play = false
+	$HUD.show_victory()
 
 func is_player_on(node: Node2D) -> bool:
 	var cell: Vector2i = ground.local_to_map(node.position)
@@ -68,7 +98,7 @@ func read_tilemap() -> String:
 		if y > 0:
 			text += ";"
 		for x in range(LEVEL_WIDTH):
-			text += tile_char(x, y)
+			text += tile_char(x + first_column, y)
 	return text
 
 func tile_char(x: int, y: int) -> String:
