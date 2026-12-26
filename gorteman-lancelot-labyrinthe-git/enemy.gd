@@ -2,7 +2,7 @@ class_name Enemy
 extends Sprite2D
 
 const FRAME_TIME: float = 0.12
-const HIT_SIZE: float = 14.0
+const HIT_SIZE: float = 16.0
 
 @export var speed: float = 30.0
 @export var distance: float = 54.0
