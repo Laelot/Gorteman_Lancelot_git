@@ -5,7 +5,11 @@ signal died
 signal moved
 
 const TILE: int = 18
-const STEP: float = 0.12
+const SPEED: float = 130.0
+const GRAVITY: float = 700.0
+const JUMP_SPEED: float = 300.0
+const MAX_FALL: float = 400.0
+const JUMP_WAIT: float = 0.12
 const WALK_TIME: float = 0.12
 const IDLE_TIME: float = 0.4
 
@@ -14,8 +18,8 @@ const IDLE_TIME: float = 0.4
 var level: Level
 var x: int = 0
 var y: int = 0
-var jump: int = 0
-var timer: float = 0.0
+var speed_y: float = 0.0
+var jump_timer: float = 0.0
 var index_image: int = 0
 var time: float = 0.0
 
@@ -23,46 +27,76 @@ func setup(new_level: Level, start_x: int, start_y: int) -> void:
 	level = new_level
 	x = start_x
 	y = start_y
-	position = target()
+	position = Vector2(x, y) * TILE + Vector2(9, 9)
 
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("ui_accept") and wall(0, 1):
-		jump = 3
-	timer += delta
-	if timer >= STEP:
-		timer -= STEP
-		if is_dead():
-			died.emit()
-		else:
-			move()
-	position = position.move_toward(target(), TILE / STEP * delta)
+	if is_dead():
+		died.emit()
+	else:
+		walk(delta)
+		jump(delta)
+		fall(delta)
+		x = int(position.x / TILE)
+		y = int(position.y / TILE)
+		moved.emit()
 	if images.size() > 1:
 		animate(delta)
 
-func move() -> void:
-	if Input.is_action_pressed("move_left") and not wall(-1, 0):
-		x -= 1
-	elif Input.is_action_pressed("move_right") and not wall(1, 0):
-		x += 1
-	if jump > 0 and not wall(0, -1):
-		y -= 1
-		jump -= 1
-	else:
-		jump = 0
-		if not wall(0, 1):
-			y += 1
-	moved.emit()
+func walk(delta: float) -> void:
+	var step: float = 0.0
+	if Input.is_action_pressed("move_left"):
+		step -= SPEED * delta
+	if Input.is_action_pressed("move_right"):
+		step += SPEED * delta
+	position.x += step
+	if touches_wall():
+		position.x -= step
+
+func jump(delta: float) -> void:
+	jump_timer -= delta
+	if Input.is_action_just_pressed("ui_accept"):
+		jump_timer = JUMP_WAIT
+	if jump_timer > 0 and on_ground():
+		speed_y = -JUMP_SPEED
+		jump_timer = 0.0
+
+func fall(delta: float) -> void:
+	speed_y += GRAVITY * delta
+	if speed_y < 0 and not Input.is_action_pressed("ui_accept"):
+		speed_y += GRAVITY * delta
+	if speed_y > MAX_FALL:
+		speed_y = MAX_FALL
+	position.y += speed_y * delta
+	if speed_y > 0 and on_ground():
+		position.y = int((position.y + 9) / TILE) * TILE - 9
+		speed_y = 0.0
+	elif speed_y < 0 and touches_wall():
+		position.y -= speed_y * delta
+		speed_y = 0.0
+
+func on_ground() -> bool:
+	return is_wall(-6, 9) or is_wall(6, 9)
+
+func touches_wall() -> bool:
+	return is_wall(-6, -8) or is_wall(6, -8) or is_wall(-6, 8) or is_wall(6, 8)
+
+func is_wall(dx: float, dy: float) -> bool:
+	var px: float = position.x + dx
+	var py: float = position.y + dy
+	return px < 0 or level.get_tile(int(px / TILE), int(py / TILE)) == "#"
+
+func is_dead() -> bool:
+	var in_hole: bool = y >= level.rows.size() - 1
+	var on_spikes: bool = level.get_tile(x, y) == "^"
+	return in_hole or on_spikes
 
 func animate(delta: float) -> void:
 	time += delta
-	if not wall(0, 1):
-		# en l'air
+	if not on_ground():
 		index_image = 1
 	elif Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right"):
-		# marche : rapide
 		next_image(WALK_TIME)
 	else:
-		# immobile : lent
 		next_image(IDLE_TIME)
 	texture = images[index_image]
 
@@ -72,14 +106,3 @@ func next_image(wait: float) -> void:
 		index_image += 1
 		if index_image >= images.size():
 			index_image = 0
-
-func is_dead() -> bool:
-	var in_hole: bool = y >= level.rows.size() - 1
-	var on_spikes: bool = level.get_tile(x, y) == "^"
-	return in_hole or on_spikes
-
-func wall(dx: int, dy: int) -> bool:
-	return level.get_tile(x + dx, y + dy) == "#"
-
-func target() -> Vector2:
-	return Vector2(x, y) * TILE + Vector2(9, 9)
