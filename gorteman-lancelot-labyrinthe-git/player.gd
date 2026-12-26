@@ -8,7 +8,7 @@ signal moved
 const TILE: int = 18
 const SPEED: float = 130.0
 const GRAVITY: float = 700.0
-const JUMP_SPEED: float = 300.0
+const JUMP_SPEED: float = 280.0
 const MAX_FALL: float = 400.0
 const JUMP_WAIT: float = 0.12
 const WALK_TIME: float = 0.12
@@ -18,6 +18,7 @@ const IDLE_TIME: float = 0.4
 
 var level: Level
 var life: int = 3
+var can_play: bool = true
 var start: Vector2
 var x: int = 0
 var y: int = 0
@@ -38,7 +39,6 @@ func respawn() -> void:
 
 func take_damage(amount: int) -> void:
 	life -= amount
-	print("Vies : ", life)
 	life_changed.emit(life)
 	if life <= 0:
 		has_died.emit()
@@ -46,7 +46,7 @@ func take_damage(amount: int) -> void:
 		respawn()
 
 func _process(delta: float) -> void:
-	if life > 0:
+	if life > 0 and can_play:
 		if is_dead():
 			take_damage(1)
 		else:
