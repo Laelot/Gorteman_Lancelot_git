@@ -10,4 +10,4 @@ func open() -> void:
 
 func _process(delta: float) -> void:
 	if is_open:
-		scale = scale.move_toward(Vector2(0.2, 1), OPEN_SPEED * delta)
+		scale = scale.move_toward(Vector2(0, 1), OPEN_SPEED * delta)

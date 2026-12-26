@@ -25,7 +25,10 @@ func _process(delta: float) -> void:
 	timer += delta
 	if timer >= STEP:
 		timer -= STEP
-		move()
+		if is_dead():
+			died.emit()
+		else:
+			move()
 	position = position.move_toward(target(), TILE / STEP * delta)
 
 func move() -> void:
@@ -40,9 +43,12 @@ func move() -> void:
 		jump = 0
 		if not wall(0, 1):
 			y += 1
-	if y >= level.rows.size() - 1:
-		died.emit()
 	moved.emit()
+
+func is_dead() -> bool:
+	var in_hole: bool = y >= level.rows.size() - 1
+	var on_spikes: bool = level.get_tile(x, y) == "^"
+	return in_hole or on_spikes
 
 func wall(dx: int, dy: int) -> bool:
 	return level.get_tile(x + dx, y + dy) == "#"
