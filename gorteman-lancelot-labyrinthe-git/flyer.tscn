@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dj60jryawolv7"]
+
+[ext_resource type="Texture2D" uid="uid://cmfymymtsihlw" path="res://assets/kenney_pixel-platformer/Tiles/Characters/tile_0024.png" id="1_jggcr"]
+[ext_resource type="Script" uid="uid://d1qpkw0da7spu" path="res://Flyer.gd" id="2_dedej"]
+[ext_resource type="Texture2D" uid="uid://b8j5fmn05qu7s" path="res://assets/kenney_pixel-platformer/Tiles/Characters/tile_0025.png" id="3_mald5"]
+[ext_resource type="Texture2D" uid="uid://b02m6t3e2pcqq" path="res://assets/kenney_pixel-platformer/Tiles/Characters/tile_0026.png" id="4_ng6xp"]
+
+[node name="flyer" type="Sprite2D" unique_id=1208271012]
+texture = ExtResource("1_jggcr")
+script = ExtResource("2_dedej")
+images = Array[Texture2D]([ExtResource("1_jggcr"), ExtResource("3_mald5"), ExtResource("4_ng6xp"), ExtResource("3_mald5")])
