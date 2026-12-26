@@ -7,17 +7,26 @@ const KEYS_NEEDED: int = 5
 @onready var ground: TileMapLayer = $Ground
 @onready var player: Player = $Player
 @onready var keys: Array[Node2D] = [$Keys/Key1, $Keys/Key2, $Keys/Key3, $Keys/Key4, $Keys/Key5]
+@onready var enemies: Array[Enemy] = [$Enemies/Walker, $Enemies/Flyer]
 
 var level: Level
 var collected: int = 0
 
 func _ready() -> void:
 	level = Level.from_text(read_tilemap())
+	print("Ennemis : ", enemies)
 	$HUD.update_keys(collected, KEYS_NEEDED)
 	var start: Vector2i = ground.local_to_map(player.position)
 	player.setup(level, start.x, start.y)
 	player.died.connect(_on_player_died)
 	player.moved.connect(_on_player_moved)
+
+func _process(_delta: float) -> void:
+	for enemy in enemies:
+		if enemy.touches(player):
+			print("Touché !")
+			_on_player_died()
+			break
 
 func _on_player_moved() -> void:
 	check_keys()
@@ -62,4 +71,4 @@ func tile_char(x: int, y: int) -> String:
 	var kind: String = data.get_custom_data("kind")
 	if kind == "":
 		return "."
-	return kind
+	return kind[0]
