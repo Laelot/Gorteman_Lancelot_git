@@ -4,17 +4,15 @@ const LEVEL_WIDTH: int = 40
 const LEVEL_HEIGHT: int = 12
 const KEYS_NEEDED: int = 5
 
-@onready var keys: Array[Node2D] = [$Keys/Key1, $Keys/Key2, $Keys/Key3, $Keys/Key4, $Keys/Key5]
-
 @onready var ground: TileMapLayer = $Ground
 @onready var player: Player = $Player
+@onready var keys: Array[Node2D] = [$Keys/Key1, $Keys/Key2, $Keys/Key3, $Keys/Key4, $Keys/Key5]
 
 var level: Level
 var collected: int = 0
 
 func _ready() -> void:
 	level = Level.from_text(read_tilemap())
-	print("Clés dans le tableau : ", keys.size())
 	$HUD.update_keys(collected, KEYS_NEEDED)
 	var start: Vector2i = ground.local_to_map(player.position)
 	player.setup(level, start.x, start.y)
@@ -22,14 +20,28 @@ func _ready() -> void:
 	player.moved.connect(_on_player_moved)
 
 func _on_player_moved() -> void:
+	check_keys()
+	check_door()
+
+func check_keys() -> void:
 	for key in keys:
-		var cell: Vector2i = ground.local_to_map(key.position)
-		if cell.x == player.x and cell.y == player.y:
+		if is_player_on(key):
 			keys.erase(key)
 			key.queue_free()
 			collected += 1
 			$HUD.update_keys(collected, KEYS_NEEDED)
+			if collected == KEYS_NEEDED:
+				$HUD.show_message("La porte est ouverte !")
+				$Door.open()
 			break
+
+func check_door() -> void:
+	if collected == KEYS_NEEDED and is_player_on($Door):
+		$HUD.show_message("Niveau terminé !")
+
+func is_player_on(node: Node2D) -> bool:
+	var cell: Vector2i = ground.local_to_map(node.position)
+	return cell.x == player.x and cell.y == player.y
 
 func _on_player_died() -> void:
 	get_tree().reload_current_scene()
