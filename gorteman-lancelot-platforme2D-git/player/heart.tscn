@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c7mp2vdxpbhd1"]
 
 [ext_resource type="Texture2D" uid="uid://dpkfgmkch7qyp" path="res://assets/kenney_pixel-platformer/Tiles/tile_0044.png" id="1_bjxl8"]
-[ext_resource type="Script" uid="uid://d0gh2r2klhiqi" path="res://heart.gd" id="2_7j81i"]
+[ext_resource type="Script" uid="uid://d0gh2r2klhiqi" path="res://player/heart.gd" id="2_7j81i"]
 [ext_resource type="Texture2D" uid="uid://bdbylou0hum78" path="res://assets/kenney_pixel-platformer/Tiles/tile_0045.png" id="3_lk003"]
 [ext_resource type="Texture2D" uid="uid://ubrabguys861" path="res://assets/kenney_pixel-platformer/Tiles/tile_0046.png" id="4_123q1"]
 
