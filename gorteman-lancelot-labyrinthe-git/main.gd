@@ -1,5 +1,7 @@
 extends Node2D
 
+enum GameState { PLAYING, GAME_OVER, VICTORY }
+
 const TILE: int = 18
 const LEVEL_WIDTH: int = 60
 const LEVEL_HEIGHT: int = 12
@@ -16,14 +18,13 @@ const FIRST_LEVEL: String = "res://main.tscn"
 
 var level: Level
 var collected: int = 0
-var has_won: bool = false
+var state: GameState = GameState.PLAYING
 
 func _ready() -> void:
 	level = Level.from_text(read_tilemap())
 	shift_level()
 	$HUD.update_keys(collected, KEYS_NEEDED)
 	var start: Vector2i = ground.local_to_map(player.position)
-	print("Colonne : ", first_column, " / Joueur : ", start, " / Case : ", level.get_tile(start.x, start.y))
 	player.setup(level, start.x, start.y)
 	player.life_changed.connect($HUD.update_life)
 	player.has_died.connect(_on_player_died)
@@ -42,8 +43,17 @@ func shift_level() -> void:
 		enemy.position.x += offset
 
 func _process(_delta: float) -> void:
-	if player.life > 0 and not has_won:
+	if state == GameState.PLAYING:
 		check_enemies()
+
+func change_state(new_state: GameState) -> void:
+	state = new_state
+	match state:
+		GameState.GAME_OVER:
+			$HUD.show_game_over()
+		GameState.VICTORY:
+			player.can_play = false
+			$HUD.show_victory()
 
 func check_enemies() -> void:
 	for enemy in enemies:
@@ -52,10 +62,10 @@ func check_enemies() -> void:
 			break
 
 func _on_player_died() -> void:
-	$HUD.show_game_over()
+	change_state(GameState.GAME_OVER)
 
 func _on_replay_pressed() -> void:
-	if has_won:
+	if state == GameState.VICTORY:
 		get_tree().change_scene_to_file(FIRST_LEVEL)
 	else:
 		get_tree().reload_current_scene()
@@ -79,14 +89,9 @@ func check_keys() -> void:
 func check_door() -> void:
 	if collected == KEYS_NEEDED and is_player_on($Door):
 		if next_level == "":
-			win()
+			change_state(GameState.VICTORY)
 		else:
 			get_tree().change_scene_to_file(next_level)
-
-func win() -> void:
-	has_won = true
-	player.can_play = false
-	$HUD.show_victory()
 
 func is_player_on(node: Node2D) -> bool:
 	var cell: Vector2i = ground.local_to_map(node.position)
