@@ -10,3 +10,5 @@
 
 &#x20; Licence Creative Commons Zero (CC0)
 
+Orthographe : https://www.scribens.fr/  
+
